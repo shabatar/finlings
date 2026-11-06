@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finlings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2530">
+<meta name="description" content="A pixel-art fishkeeping game built on real fish science.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud"></header>
+  <main id="stage"><canvas id="cv" aria-label="Fish habitat"></canvas><div id="tabs"></div><div id="toasts" role="status" aria-live="polite"></div><div id="hint"></div><div id="banner" aria-live="polite"></div><button id="goalchip" hidden></button><div aria-live="polite" id="issues" hidden></div><div id="paused" hidden></div><div id="coach"></div></main>
+  <nav id="dock"></nav>
+  <aside id="panel" hidden></aside>
+</div>
+<div id="tip" hidden role="tooltip"></div>
+<div id="wizard" hidden></div>
+<div id="loading"><div class="load-card"><div class="load-fish"></div><p>Finlings</p></div></div>
+<script src="js/core.js"></script>
+<script src="js/science.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/events.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/seasons.js"></script>
+<script src="js/render.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/tabicon.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+// FishBase stores many Russian, Bulgarian and Japanese common names in Latin letters. Convert them to the language's own script.
+// Names that do not fit the expected spelling (other languages entered by mistake) are dropped, so the English name shows instead.
+// Usage: node 07_fix_names.mjs <gameDir>
+import fs from 'node:fs'
+const G=process.argv[2];
+const load=c=>{const s=fs.readFileSync(`${G}/data/names/${c}.js`,'utf8');return JSON.parse(s.slice(s.indexOf('={')+1,s.lastIndexOf('}')+1))};
+const save=(c,d)=>fs.writeFileSync(`${G}/data/names/${c}.js`,`(window.FL_NAMES=window.FL_NAMES||{})[${JSON.stringify(c)}]=${JSON.stringify(d)};\n`);
+const cap=s=>s?s[0].toLocaleUpperCase()+s.slice(1):s;
+// Longest spellings first. Word endings are handled before single letters.
+const RU=[['shch','щ'],['sch','щ'],['tch','ч'],['zh','ж'],['kh','х'],['ts','ц'],['ch','ч'],['sh','ш'],['yu','ю'],['ju','ю'],['ya','я'],['ja','я'],['yo','ё'],['jo','ё'],['ye','е'],['je','е'],['iy','ий'],['yi','ий'],['yy','ый'],['ii','ий'],['a','а'],['b','б'],['v','в'],['w','в'],['g','г'],['d','д'],['e','е'],['z','з'],['i','и'],['j','й'],['k','к'],['l','л'],['m','м'],['n','н'],['o','о'],['p','п'],['r','р'],['s','с'],['t','т'],['u','у'],['f','ф'],['h','х'],['c','к'],['y','ы'],["'",'ь'],['’','ь']];
+const translit=(s,T)=>{const w=s.toLowerCase();let o='';for(let i=0;i<w.length;){let hit=null;for(const[a,b]of T)if(w.startsWith(a,i)){hit=[a,b];break}if(hit){o+=hit[1];i+=hit[0].length}else{o+=w[i];i++}}return o};
+const ruWord=w=>{let o=translit(w,RU);return o.replace(/ыи(?=$|[\s-])/g,'ый').replace(/([кгхжшщч])ый(?=$|[\s-])/g,'$1ий').replace(/ий(?=[а-я])/g,'ии')};
+const foreign=/[àâäçéèêëîïôöùûüñßōǒ]|\b(du|de|la|le|fausse|bolcho|the|and|or)\b/i;
+for(const c of ['ru','uk','bg']){const d=load(c);let conv=0,drop=0;for(const k of Object.keys(d)){const v=d[k];if(!/[A-Za-z]/.test(v))continue;if(/[А-Яа-яЁё]/.test(v)||foreign.test(v)||c==='uk'&&false){delete d[k];drop++;continue}d[k]=ruWord(v);conv++}if(c==='ru')for(const k of Object.keys(d))d[k]=cap(d[k]);save(c,d);console.log(c,'converted',conv,'dropped',drop)}
+// Hepburn romaji to katakana, the standard script for Japanese fish names.
+const V={a:0,i:1,u:2,e:3,o:4};const row=(p,kana)=>[...'aiueo'].map((v,i)=>[p+v,kana[i]]);
+const KT=[['kya','キャ'],['kyu','キュ'],['kyo','キョ'],['gya','ギャ'],['gyu','ギュ'],['gyo','ギョ'],['sha','シャ'],['shu','シュ'],['sho','ショ'],['shi','シ'],['ja','ジャ'],['ju','ジュ'],['jo','ジョ'],['ji','ジ'],['cha','チャ'],['chu','チュ'],['cho','チョ'],['chi','チ'],['tsu','ツ'],['nya','ニャ'],['nyu','ニュ'],['nyo','ニョ'],['hya','ヒャ'],['hyu','ヒュ'],['hyo','ヒョ'],['bya','ビャ'],['byu','ビュ'],['byo','ビョ'],['pya','ピャ'],['pyu','ピュ'],['pyo','ピョ'],['mya','ミャ'],['myu','ミュ'],['myo','ミョ'],['rya','リャ'],['ryu','リュ'],['ryo','リョ'],['fu','フ'],...row('k','カキクケコ'),...row('g','ガギグゲゴ'),...row('s','サシスセソ'),...row('z','ザジズゼゾ'),...row('t','タチツテト'),...row('d','ダヂヅデド'),...row('n','ナニヌネノ'),...row('h','ハヒフヘホ'),...row('b','バビブベボ'),...row('p','パピプペポ'),...row('m','マミムメモ'),...row('r','ラリルレロ'),['ya','ヤ'],['yu','ユ'],['yo','ヨ'],['wa','ワ'],['wo','ヲ'],['a','ア'],['i','イ'],['u','ウ'],['e','エ'],['o','オ']].sort((a,b)=>b[0].length-a[0].length);
+const kana=s=>{const w=s.toLowerCase().replace(/ā/g,'aa').replace(/ī/g,'ii').replace(/ū/g,'uu').replace(/ē/g,'ee').replace(/ō/g,'ou');let o='';for(let i=0;i<w.length;){if(/[\s'’-]/.test(w[i])){i++;continue}if(w[i]===w[i+1]&&/[kstpgbdcfj]/.test(w[i])){o+='ッ';i++;continue}let hit=null;for(const[a,b]of KT)if(w.startsWith(a,i)){hit=[a,b];break}if(hit){o+=hit[1];i+=hit[0].length;continue}if(w[i]==='n'||w[i]==='m'){o+='ン';i++;continue}return null}return o};
+{const d=load('ja');let conv=0,drop=0;for(const k of Object.keys(d)){if(!/[A-Za-z]/.test(d[k]))continue;const r=kana(d[k]);if(r)d[k]=r,conv++;else{delete d[k];drop++}}save('ja',d);console.log('ja converted',conv,'dropped',drop)}
